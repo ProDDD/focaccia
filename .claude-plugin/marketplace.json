@@ -1,0 +1,14 @@
+{
+  "name": "waldmann",
+  "owner": {
+    "name": "Agentur Waldmann",
+    "url": "https://waldmann.ai"
+  },
+  "plugins": [
+    {
+      "name": "focaccia",
+      "source": "./"
+    }
+  ],
+  "description": "Small, carefully made mods for Claude Code by Agentur Waldmann."
+}
