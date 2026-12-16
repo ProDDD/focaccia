@@ -34,6 +34,6 @@ export type Data = { settings: Settings; bake: Bake | null; past: Bake[]; note: 
 
 declare module 'claude-code' {
   interface PluginState {
-    focaccia: { data: Shaped<Data | null>; now: number; isOpen: boolean }
+    focaccia: { data: Shaped<Data | null>; now: number; isOpen: boolean; isTuned: boolean }
   }
 }

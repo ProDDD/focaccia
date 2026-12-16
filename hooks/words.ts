@@ -65,6 +65,8 @@ export const EN = {
   imperial: 'Switch to ounces',
   soundOn: 'Bell: on',
   soundOff: 'Bell: off',
+  settings: 'Settings',
+  settingsClose: 'Hide settings',
   credit: 'Overnight method adapted from Sasha Marx, Serious Eats.',
   portion: 'Each dimple stands for {bread} of bread.',
   due: '{what}: the dough is ready.',

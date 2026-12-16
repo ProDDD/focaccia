@@ -1,6 +1,6 @@
 {
   "name": "focaccia",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A focaccia baking companion in a pane beside the chat: pick how much bread you want, get the amounts, and be told when to fold, pour and bake.",
   "types": "./types/index.d.ts",
   "author": {

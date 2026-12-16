@@ -24,6 +24,9 @@ const now = atom({ plugin: 'focaccia', key: 'now' } as const, 0)
 /** Whether a resting bake shows its whole page or only the cover. */
 const isOpen = atom({ plugin: 'focaccia', key: 'isOpen' } as const, false)
 
+/** Whether the rarer settings before a bake are folded out. */
+const isTuned = atom({ plugin: 'focaccia', key: 'isTuned' } as const, false)
+
 type Engine = EngineInterface
 
 const zone = () => {
@@ -360,6 +363,7 @@ export const register: Register = on => {
     const t = bookOf(d.words)
     const view = b ? viewOf(b, at) : null
     const isFull = (await read($, isOpen)) ?? false
+    const isTuning = (await read($, isTuned)) ?? false
     const { scene, blocks, big, small, isNight } = compose(d, at, !isFull)
     const lines = plain(blocks)
     const alt = lines.map(l => l.text).filter(Boolean).join('. ')
@@ -417,6 +421,7 @@ export const register: Register = on => {
           const wild = v.isWildNext || isWildBake(id, count) ? 0 : null
           return { ...v, note: '', past: [], count, isWildNext: false, bake: { ...bake, wild } }
         })
+        await update($, isTuned, () => false)
       }
       const copy = async () => {
         const a = amountsOf(g, s.method, s.imperial, t)
@@ -444,32 +449,40 @@ export const register: Register = on => {
             <Button key="start" label={t.start} variant="primary" onPress={start} />
             <Button key="copy" label={t.copy} onPress={copy} />
           </Box>
-          <Box flexDirection="column">
-            <Box flexDirection="row" flexWrap="wrap" gap={1} alignItems="center">
-              <Text>{t.kitchenNow(sayTemp(kitchen, s.imperial))}</Text>
-              <Button key="cooler" label={t.cooler} onPress={() => set($, { feel: Math.max(-8, s.feel - 1) })} />
-              <Button key="warmer" label={t.warmer} onPress={() => set($, { feel: Math.min(10, s.feel + 1) })} />
-            </Box>
-            <Text dimColor>
-              {t.pace(t.minutes(rest))}{s.town && s.outside !== null ? ` ${t.outside(s.town.name, sayTemp(s.outside, s.imperial))}.` : ''}
-            </Text>
-          </Box>
-          <Box flexDirection="column">
-            <Box flexDirection="row" flexWrap="wrap" gap={1} alignItems="center">
-              <Text>{t.heatAsk}</Text>
-              {[10, 15, 20, 30, 45].map(m => (
-                <Button key={`heat${m}`} label={`${m} ${t.min}`} variant={pick(s.heat === m)} onPress={() => set($, { heat: m })} />
-              ))}
-            </Box>
-            <Text dimColor>{t.heatHint}</Text>
-          </Box>
-          <Input key="town" label={t.town} placeholder={t.townHint} value={s.town?.name ?? ''} submitLabel={t.townGo} onSubmit={name => findTown($, name, s, t)} />
-          <Box flexDirection="column">
-            <Input key="lang" label={t.language} placeholder={t.languageHint} value={s.lang} submitLabel={t.languageGo} onSubmit={name => speak($, name)} />
-            <Text dimColor>{t.languageNote}</Text>
-          </Box>
           {d.note ? <Text color="warning">{d.note}</Text> : null}
-          {footer}
+          <Box flexDirection="row" flexWrap="wrap" gap={1}>
+            <Button key="settings" label={isTuning ? t.settingsClose : t.settings} onPress={() => update($, isTuned, () => !isTuning)} />
+            <Button key="units" onPress={() => set($, { imperial: !s.imperial })}>{s.imperial ? t.metric : t.imperial}</Button>
+            <Button key="sound" onPress={() => set($, { sound: !s.sound })}>{s.sound ? t.soundOn : t.soundOff}</Button>
+          </Box>
+          {isTuning ? (
+            <Box flexDirection="column" gap={1}>
+              <Box flexDirection="column">
+                <Box flexDirection="row" flexWrap="wrap" gap={1} alignItems="center">
+                  <Text>{t.kitchenNow(sayTemp(kitchen, s.imperial))}</Text>
+                  <Button key="cooler" label={t.cooler} onPress={() => set($, { feel: Math.max(-8, s.feel - 1) })} />
+                  <Button key="warmer" label={t.warmer} onPress={() => set($, { feel: Math.min(10, s.feel + 1) })} />
+                </Box>
+                <Text dimColor>
+                  {t.pace(t.minutes(rest))}{s.town && s.outside !== null ? ` ${t.outside(s.town.name, sayTemp(s.outside, s.imperial))}.` : ''}
+                </Text>
+              </Box>
+              <Box flexDirection="column">
+                <Box flexDirection="row" flexWrap="wrap" gap={1} alignItems="center">
+                  <Text>{t.heatAsk}</Text>
+                  {[10, 15, 20, 30, 45].map(m => (
+                    <Button key={`heat${m}`} label={`${m} ${t.min}`} variant={pick(s.heat === m)} onPress={() => set($, { heat: m })} />
+                  ))}
+                </Box>
+                <Text dimColor>{t.heatHint}</Text>
+              </Box>
+              <Input key="town" label={t.town} placeholder={t.townHint} value={s.town?.name ?? ''} submitLabel={t.townGo} onSubmit={name => findTown($, name, s, t)} />
+              <Box flexDirection="column">
+                <Input key="lang" label={t.language} placeholder={t.languageHint} value={s.lang} submitLabel={t.languageGo} onSubmit={name => speak($, name)} />
+                <Text dimColor>{t.languageNote}</Text>
+              </Box>
+            </Box>
+          ) : null}
         </Box>
       )
     }

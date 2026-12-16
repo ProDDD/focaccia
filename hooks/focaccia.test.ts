@@ -148,6 +148,8 @@ test('the town brings the weather, and a wrong one says so', async ($, on) => {
     return { value: { status: 200, ok: true, headers: {}, text } }
   })
   const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
+  expect(await ui.find({ key: 'town' })).toBe(undefined)
+  await ui.press({ key: 'settings' })
   await ui.input({ key: 'lang', text: 'Deutsch', kind: 'submit' })
   await ui.input({ key: 'town', text: 'Nirgendwo', kind: 'submit' })
   expect(await ui.find({ type: 'Text', text: /nicht gefunden/ })).toBeDefined()
@@ -217,6 +219,7 @@ test('the own Claude puts the mod into another language, once', async ($, on) =>
   })
   const ui = await $.ui.mount({ ...PANE, surface: 'vscode' })
   expect((await ui.find({ key: 'start' }))?.text).toBe('Start baking')
+  await ui.press({ key: 'settings' })
   for (const name of ['Español', 'English', 'español']) {
     await ui.input({ key: 'lang', text: name, kind: 'submit' })
     await clock.advance(10)
@@ -295,6 +298,7 @@ test('a double click leaves one step to go back, and the last language wished fo
   await ui.press({ key: 'back' })
   expect(await ui.find({ key: 'oven' })).toBeDefined()
   await ui.press({ key: 'stop' })
+  await ui.press({ key: 'settings' })
   for (const name of ['Español', 'Deutsch', 'español']) await ui.input({ key: 'lang', text: name, kind: 'submit' })
   await clock.advance(10)
   expect(calls).toBe(1)

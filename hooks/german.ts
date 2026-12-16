@@ -66,6 +66,8 @@ export const DE: Words = {
   imperial: 'In Unzen',
   soundOn: 'Klingel: an',
   soundOff: 'Klingel: aus',
+  settings: 'Einstellungen',
+  settingsClose: 'Einstellungen schliessen',
   credit: 'Die Methode über Nacht folgt Sasha Marx, Serious Eats.',
   portion: 'Jede Delle steht für {bread} Brot.',
   due: '{what}: Der Teig ist so weit.',
