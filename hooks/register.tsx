@@ -384,7 +384,7 @@ export const register: Register = on => {
       const width = Math.min(560, Math.max(320, e.props.bodyColumns * 7.5))
 // What moves stands on its own, or it would start again with every minute.
       const isGuide = scene.kind === 'guide' || scene.kind === 'heart'
-      const body = page(width, b && (isFull || view?.kind !== 'rest') ? 0.5 : 0.62, isGuide ? null : scene, blocks, isNight)
+      const body = page(width, b && (isFull || view?.kind !== 'rest') ? 0.5 : 0.62, isGuide ? null : scene, blocks, isNight, isGuide ? 'bottom' : 'all')
       sheet = isGuide ? (
         <Box flexDirection="column">
           <Svg source={picture(width, scene)} alt={big} />
